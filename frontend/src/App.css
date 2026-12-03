@@ -60,3 +60,10 @@ footer { color: #6b7f9e; font-size: 0.8rem; }
 .skeleton i { display: block; height: 70px; border-radius: 10px; background: linear-gradient(90deg, #111a2e, #1a2745, #111a2e); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
 .skeleton i:nth-child(3) { height: 180px; }
 @keyframes shimmer { to { background-position: -200% 0; } }
+
+.map-wrap { position: relative; }
+.ndvi-legend { position: absolute; right: 10px; bottom: 26px; z-index: 1000; display: grid; gap: 4px; background: #0a0f1ccc; border: 1px solid #25324d; border-radius: 10px; padding: 8px 10px; font-size: 0.75rem; color: #e6edf7; pointer-events: none; }
+.ndvi-legend strong { font-size: 0.78rem; letter-spacing: 0.04em; }
+.ndvi-legend span { display: flex; align-items: center; gap: 6px; }
+.ndvi-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.ndvi-legend span { opacity: 0.6; } .ndvi-legend span.on { opacity: 1; font-weight: 600; }

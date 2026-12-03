@@ -3,10 +3,20 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { NdviPoint, NdviSeries, Region } from './types'
 
+type NdviStatus = NdviSeries['summary']['status']
+
 export const STATUS_COLOR = { bare: '#b45309', stressed: '#ca8a04', moderate: '#65a30d', healthy: '#15803d' } as const
 
-/** Satellite basemap with the selected region outlined. */
-export function RegionMap({ region }: { region: Region }) {
+/** NDVI ranges, shared by the map legend and the chart bands. */
+export const BANDS = [
+  { from: 0.6, to: 1, color: '#15803d', label: 'healthy', status: 'healthy' },
+  { from: 0.4, to: 0.6, color: '#65a30d', label: 'moderate', status: 'moderate' },
+  { from: 0.2, to: 0.4, color: '#ca8a04', label: 'stressed', status: 'stressed' },
+  { from: 0, to: 0.2, color: '#b45309', label: 'bare soil', status: 'bare' },
+] as const
+
+/** Satellite basemap with the selected region outlined in the colour of its latest NDVI status. */
+export function RegionMap({ region, status }: { region: Region; status?: NdviStatus }) {
   const element = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | undefined>(undefined)
   const box = useRef<L.Rectangle | undefined>(undefined)
@@ -25,20 +35,37 @@ export function RegionMap({ region }: { region: Region }) {
     const [west, south, east, north] = region.bbox
     const bounds = L.latLngBounds([south, west], [north, east])
     box.current?.remove()
-    box.current = L.rectangle(bounds, { color: '#22d3ee', weight: 2, fillOpacity: 0.08 }).addTo(map.current)
+    box.current = L.rectangle(bounds, { color: '#22d3ee', weight: 3, fillOpacity: 0.12 }).addTo(map.current)
     map.current.invalidateSize()
     map.current.fitBounds(bounds, { padding: [60, 60], maxZoom: 13 })
   }, [region])
 
-  return <div ref={element} className="map" role="img" aria-label={`Satellite map of ${region.name}`} />
+  useEffect(() => {
+    const color = status ? STATUS_COLOR[status] : '#22d3ee'
+    box.current?.setStyle({ color, fillColor: color })
+  }, [region, status])
+
+  return (
+    <div className="map-wrap">
+      <div ref={element} className="map" role="img" aria-label={`Satellite map of ${region.name}`} />
+      <NdviLegend active={status} />
+    </div>
+  )
 }
 
-const BANDS = [
-  { from: 0.6, to: 1, color: '#15803d', label: 'healthy' },
-  { from: 0.4, to: 0.6, color: '#65a30d', label: 'moderate' },
-  { from: 0.2, to: 0.4, color: '#ca8a04', label: 'stressed' },
-  { from: 0, to: 0.2, color: '#b45309', label: 'bare soil' },
-] as const
+/** Colour key for NDVI values, drawn over the map corner. */
+export function NdviLegend({ active }: { active?: NdviStatus }) {
+  return (
+    <div className="ndvi-legend" aria-label="NDVI colour legend">
+      <strong>Outline = latest NDVI</strong>
+      {BANDS.map((b) => (
+        <span key={b.label} className={b.status === active ? 'on' : ''}>
+          <i style={{ background: b.color }} />{b.from.toFixed(1)}–{b.to.toFixed(1)} {b.label}
+        </span>
+      ))}
+    </div>
+  )
+}
 
 /** NDVI over time as a plain SVG chart: colour bands show what each value means. No chart library. */
 export function NdviChart({ points, name, compare, compareName }: { points: NdviPoint[]; name: string; compare?: NdviPoint[]; compareName?: string }) {

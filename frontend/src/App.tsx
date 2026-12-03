@@ -80,7 +80,7 @@ export default function App() {
       {error && <p className="error" role="alert">{error}</p>}
 
       <main className="grid">
-        <section className="panel map-panel">{region && <RegionMap region={region} />}</section>
+        <section className="panel map-panel">{region && <RegionMap region={region} status={series?.region.id === region.id ? series.summary.status : undefined} />}</section>
         <section className="panel">
           {loading && <div className="skeleton" aria-label="Loading"><i /><i /><i /></div>}
           {series && !loading && (
